@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>People Tech System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-0: #0A0A0F;
+      --bg-1: #14141C;
+      --hair: rgba(255, 255, 255, 0.08);
+      --hair-strong: rgba(255, 255, 255, 0.14);
+      --text: #E8E8EE;
+      --dim: #8A8A98;
+      --dimmer: #5A5A68;
+      --accent: #E60023;
+      --violet: #7C5CFF;
+      --cyan: #4FD8FF;
+    }
+
+    html,
+    body {
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: 'Manrope', -apple-system, system-ui, sans-serif;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    .stage {
+      width: 1920px;
+      height: 1080px;
+      background:
+        radial-gradient(1200px 600px at 25% 18%, rgba(230, 0, 35, 0.10), transparent 60%),
+        radial-gradient(900px 600px at 78% 32%, rgba(124, 92, 255, 0.12), transparent 60%),
+        radial-gradient(900px 700px at 50% 78%, rgba(79, 216, 255, 0.06), transparent 60%),
+        linear-gradient(180deg, #0A0A0F 0%, #14141C 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .noise {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .035;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.8 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    .glass {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+      border: 1px solid var(--hair);
+      backdrop-filter: blur(20px);
+      border-radius: 18px;
+    }
+
+    .smallcaps {
+      text-transform: uppercase;
+      letter-spacing: .22em;
+      font-weight: 600;
+      color: var(--dim);
+      font-size: 10px;
+      line-height: 1.1;
+      display: block;
+      white-space: nowrap;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--hair);
+      font-size: 11px;
+      color: #CFCFD8;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-own {
+      background: #4ED8A0;
+      box-shadow: 0 0 8px rgba(78, 216, 160, 0.6);
+    }
+
+    .dot-add {
+      background: #4FA8FF;
+      box-shadow: 0 0 8px rgba(79, 168, 255, 0.6);
+    }
+
+    .dot-nice {
+      background: #F5C14B;
+      box-shadow: 0 0 8px rgba(245, 193, 75, 0.5);
+    }
+
+    .glow-red {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      pointer-events: none;
+      background: radial-gradient(closest-side, rgba(230, 0, 35, 0.55), transparent 70%);
+    }
+
+    .glow-violet {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      background: radial-gradient(closest-side, rgba(124, 92, 255, 0.45), transparent 70%);
+    }
+
+    .glow-cyan {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      background: radial-gradient(closest-side, rgba(79, 216, 255, 0.35), transparent 70%);
+    }
+
+    .layer-label {
+      font-size: 10px;
+      letter-spacing: .28em;
+      font-weight: 600;
+      color: #9A9AA8;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .layer-num {
+      font-family: 'JetBrains Mono';
+      color: #4A4A58;
+      font-size: 11px;
+      letter-spacing: .08em;
+      line-height: 1;
+    }
+
+    .tagline {
+      font-style: italic;
+      font-weight: 300;
+      color: #B4B4C0;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .pane {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
+      border: 1px solid var(--hair);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .pane-hero {
+      background: linear-gradient(180deg, rgba(230, 0, 35, 0.10), rgba(124, 92, 255, 0.07));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 0 120px rgba(230, 0, 35, 0.18), inset 0 0 40px rgba(124, 92, 255, 0.07);
+    }
+
+    .pillar {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008));
+      border: 1px solid var(--hair);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pillar-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(230, 0, 35, 0.9), rgba(124, 92, 255, 0.6), transparent);
+    }
+
+    .thesis {
+      background: linear-gradient(155deg, rgba(230, 0, 35, 0.18), rgba(124, 92, 255, 0.10) 60%, rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(230, 0, 35, 0.35);
+      box-shadow: 0 0 80px rgba(230, 0, 35, 0.18);
+      border-radius: 18px;
+    }
+
+    .tm {
+      font-family: 'JetBrains Mono';
+      font-size: 10px;
+      color: var(--dim);
+      letter-spacing: .05em;
+      line-height: 1.2;
+    }
+
+    .logo-P {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #FF264B, #C8001F 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 0 30px rgba(230, 0, 35, 0.5);
+      flex-shrink: 0;
+    }
+
+    .tool-tile {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--hair);
+      border-radius: 9px;
+      font-size: 12px;
+      color: #D4D4DC;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .tool-tile.primary {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .tool-tile.hero {
+      background: linear-gradient(180deg, rgba(230, 0, 35, 0.15), rgba(124, 92, 255, 0.10));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 18px rgba(230, 0, 35, 0.22);
+    }
+
+    .metric-num {
+      font-weight: 200;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .metric-unit {
+      font-size: 10px;
+      color: var(--dim);
+      line-height: 1.2;
+    }
+
+    .gridlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 160px 100%;
+    }
+
+    /* Details Panel CSS */
+    .details-panel {
+      position: fixed;
+      right: -600px;
+      top: 20px;
+      bottom: 20px;
+      width: 480px;
+      background: linear-gradient(135deg, rgba(20, 20, 28, 0.95), rgba(10, 10, 15, 0.98));
+      border: 1px solid var(--hair-strong);
+      border-radius: 24px;
+      box-shadow: -10px 0 60px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(40px);
+      transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .details-panel.open {
+      right: 20px;
+    }
+
+    .details-header {
+      padding: 24px 32px;
+      border-bottom: 1px solid var(--hair);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .details-body {
+      padding: 24px 32px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hair);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: scale(1.05);
+    }
+
+    .interactive {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .interactive:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .flow-anim {
+      stroke-dasharray: 10 10;
+      animation: flowData 20s linear infinite;
+    }
+
+    @keyframes flowData {
+      to {
+        stroke-dashoffset: -1000;
+      }
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .cap-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+
+    .cap-table th,
+    .cap-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--hair);
+      text-align: left;
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 1.4;
+    }
+
+    .cap-table th {
+      font-weight: 600;
+      color: var(--dim);
+      background: rgba(255, 255, 255, 0.02);
+    }
+  </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen">
+  <div class="stage">
+    <div class="noise"></div>
+    <div class="gridlines"></div>
+
+    <div class="glow-red" style="width:700px; height:700px; left:-180px; top:-180px;"></div>
+    <div class="glow-violet" style="width:600px; height:600px; right:-150px; top:60px;"></div>
+    <div class="glow-cyan" style="width:700px; height:500px; left:40%; bottom:-200px;"></div>
+
+    <!-- =========== TOP BAR =========== -->
+    <div class="absolute left-0 right-0 top-0 flex items-center justify-between px-14 py-7">
+      <div class="flex items-center gap-4">
+        <div class="logo-P">P</div>
+        <div class="flex flex-col justify-center gap-2">
+          <span class="smallcaps">People Insights, Tech &amp; Analytics</span>
+          <span class="text-[11px] mono text-[color:var(--dimmer)]" style="line-height:1;">SYS/MK-1 · Architecture Brief
+            · 2026</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2 tm">
+          <span class="dot dot-own"></span><span>Own</span>
+          <span class="dot dot-add ml-3"></span><span>Add</span>
+          <span class="dot dot-nice ml-3"></span><span>Nice-to-have</span>
+        </div>
+        <div class="tm">v1.0 · 04.2026</div>
+      </div>
+    </div>
+
+    <!-- =========== HERO =========== -->
+    <div class="absolute" style="left:56px; top:104px; width:1200px;">
+      <div class="smallcaps mb-5">The System — one diagram</div>
+      <h1 class="font-[200] tracking-[-0.035em] leading-[0.95]" style="font-size:78px;">
+        The <span class="font-[500]"
+          style="background:linear-gradient(95deg,#FF5A6E,#E60023 40%,#7C5CFF 90%); -webkit-background-clip:text; background-clip:text; color:transparent;">People</span>
+        Tech System.
+      </h1>
+      <p class="mt-5 text-[16px] font-light text-[color:var(--dim)] max-w-[760px] leading-relaxed">
+        Workday + Greenhouse — reimagined with an <span class="text-white">AI brain</span>, <span
+          class="text-white">automation glue</span>, and <span class="text-white">five operating pillars</span>.
+      </p>
+      <div class="flex gap-2 mt-5">
+        <div class="chip"><span class="dot dot-own"></span> 6 layers</div>
+        <div class="chip"><span class="dot dot-add"></span> 5 pillars</div>
+        <div class="chip"><span class="dot dot-nice"></span> 12-mo roadmap</div>
+      </div>
+    </div>
+
+    <!-- =========== HERO-RIGHT: THESIS (fills previously blank right area) =========== -->
+    <div class="absolute" style="left:1340px; top:104px; width:500px; height:240px;">
+      <div class="thesis h-full p-7 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="smallcaps" style="color:#FFB3BE;">The Thesis</span>
+          <span class="tm">5 pieces, 1 system</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[13.5px] leading-[1.45] font-light mt-1">
+          <div><span class="text-white font-[500]">Workday</span> — source of truth</div>
+          <div><span class="text-white font-[500]">Greenhouse</span> — front door</div>
+          <div><span class="text-white font-[500]">Workato</span> — the glue</div>
+          <div><span class="text-white font-[500]">Claude</span> — the brain</div>
+          <div class="col-span-2"><span class="text-white font-[500]">Slack</span> — where employees live</div>
+        </div>
+        <div class="mt-auto pt-2 border-t border-[color:var(--hair)] text-[10.5px] text-[color:var(--dim)] mono">
+          Everything else plugs into those five.
+        </div>
+      </div>
+    </div>
+
+    <!-- =========== STACK DIAGRAM =========== -->
+    <div class="absolute" style="left:56px; top:360px; width:1250px; height:420px;">
+
+      <svg class="absolute inset-0 pointer-events-none" viewBox="0 0 1250 420" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="flow-main" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#E60023" stop-opacity="0" />
+            <stop offset="0.2" stop-color="#E60023" stop-opacity="0.8" />
+            <stop offset="0.6" stop-color="#7C5CFF" stop-opacity="0.8" />
+            <stop offset="1" stop-color="#4FD8FF" stop-opacity="0.2" />
+          </linearGradient>
+          <linearGradient id="flow-ai" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#7C5CFF" stop-opacity="0" />
+            <stop offset="0.5" stop-color="#7C5CFF" stop-opacity="0.7" />
+            <stop offset="1" stop-color="#4FD8FF" stop-opacity="0" />
+          </linearGradient>
+          <filter id="soft" x="-20%" y="-50%" width="140%" height="200%">
+            <feGaussianBlur stdDeviation="1.2" />
+          </filter>
+        </defs>
+        <path d="M 140,48 C 300,48 300,168 540,168 S 780,48 940,48" class="flow-anim" stroke="url(#flow-main)"
+          stroke-width="1.5" fill="none" filter="url(#soft)" />
+        <path d="M 240,168 C 420,168 420,280 600,280 S 820,380 1020,380" class="flow-anim" stroke="url(#flow-main)"
+          stroke-width="1.5" fill="none" filter="url(#soft)" />
+        <path d="M 600,168 C 600,260 200,260 200,360" class="flow-anim" stroke="url(#flow-ai)" stroke-width="1.5"
+          fill="none" filter="url(#soft)" />
+        <path d="M 80,380 C 120,320 500,320 540,188" class="flow-anim" stroke="url(#flow-ai)" stroke-width="1.5"
+          fill="none" filter="url(#soft)" />
+      </svg>
+
+      <!-- LAYER 2 (top) AI LAYER — HERO, FULL WIDTH -->
+      <div class="absolute" style="left:0; top:0; width:1250px; height:100px;">
+        <div class="glow-violet" style="width:900px; height:300px; left:175px; top:-120px;"></div>
+        <div class="pane pane-hero h-full flex items-stretch px-6 py-3 relative gap-5">
+          <div class="flex flex-col justify-center gap-1.5 pr-5"
+            style="min-width:220px; border-right:1px solid var(--hair);">
+            <span class="layer-num">L2</span>
+            <span class="layer-label">AI Layer</span>
+            <span class="tagline">The brain.</span>
+          </div>
+          <div class="flex gap-2 flex-wrap items-center flex-1">
+            <div class="tool-tile hero"><span class="dot dot-add"></span> Claude Enterprise</div>
+            <div class="tool-tile hero"><span class="dot dot-add"></span> ChatGPT Enterprise</div>
+            <div class="tool-tile"><span class="dot dot-nice"></span> MS Copilot</div>
+            <div class="tool-tile"><span class="dot dot-add"></span> Workato Agent Studio</div>
+          </div>
+          <div class="absolute right-5 top-3 tm">FOCAL · brains everywhere</div>
+        </div>
+      </div>
+
+      <!-- LAYER 1 CORE SYSTEMS OF RECORD -->
+      <div class="absolute" style="left:0; top:114px; width:1250px; height:146px;">
+        <div class="glow-red" style="width:340px; height:220px; left:20px; top:-40px;"></div>
+        <div class="pane h-full px-6 py-4 flex items-stretch gap-6 relative"
+          style="box-shadow: 0 0 60px rgba(255,255,255,0.03);">
+          <div class="flex flex-col justify-center gap-2 pr-4"
+            style="min-width:220px; border-right:1px solid var(--hair);">
+            <span class="layer-num">L1</span>
+            <span class="layer-label">Core &middot; Systems of Record</span>
+            <span class="tagline">The source of truth.</span>
+          </div>
+          <div class="flex gap-5 flex-1">
+            <div class="flex-1 rounded-xl px-5 py-3 flex flex-col gap-2"
+              style="background:linear-gradient(180deg, rgba(79,168,255,0.10), rgba(255,255,255,0.02)); border:1px solid rgba(79,168,255,0.25);">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-7 h-7 rounded-md flex items-center justify-center mono text-[11px]"
+                    style="background:rgba(79,168,255,0.18); border:1px solid rgba(79,168,255,0.35); color:#8FC4FF;">W
+                  </div>
+                  <span class="text-[17px] font-[500] tracking-tight leading-none whitespace-nowrap">Workday HCM</span>
+                  <span class="dot dot-own"></span>
+                </div>
+                <span class="tm">HRIS</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-1">
+                <span class="chip">Employees</span>
+                <span class="chip">Compensation</span>
+                <span class="chip">Performance</span>
+                <span class="chip">Payroll</span>
+                <span class="chip">Org data</span>
+              </div>
+            </div>
+            <div class="flex-1 rounded-xl px-5 py-3 flex flex-col gap-2"
+              style="background:linear-gradient(180deg, rgba(168,224,95,0.09), rgba(255,255,255,0.02)); border:1px solid rgba(168,224,95,0.22);">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-7 h-7 rounded-md flex items-center justify-center mono text-[11px]"
+                    style="background:rgba(168,224,95,0.18); border:1px solid rgba(168,224,95,0.35); color:#C6EC94;">G
+                  </div>
+                  <span class="text-[17px] font-[500] tracking-tight leading-none whitespace-nowrap">Greenhouse
+                    ATS</span>
+                  <span class="dot dot-own"></span>
+                </div>
+                <span class="tm">ATS</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-1">
+                <span class="chip">Candidates</span>
+                <span class="chip">Interviews</span>
+                <span class="chip">Offers</span>
+                <span class="chip">Scorecards</span>
+                <span class="chip">Sourcing</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAYER 3 AUTOMATION GLUE -->
+      <div class="absolute" style="left:0; top:274px; width:1250px; height:72px;">
+        <div class="pane h-full px-6 py-3 flex items-stretch gap-6">
+          <div class="flex flex-col justify-center gap-1.5 pr-5"
+            style="min-width:170px; border-right:1px solid var(--hair);">
+            <span class="layer-num">L3</span>
+            <span class="layer-label">Automation Glue</span>
+            <span class="tagline">The connective tissue.</span>
+          </div>
+          <div class="flex gap-2 flex-wrap items-center">
+            <div class="tool-tile primary"><span class="dot dot-add"></span> Workato</div>
+            <div class="tool-tile"><span class="dot dot-add"></span> Workato Workbot</div>
+            <div class="tool-tile"><span class="dot dot-own"></span> Workday Extend</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAYER 4 EMPLOYEE TOUCHPOINTS -->
+      <div class="absolute" style="left:0; top:360px; width:616px; height:72px;">
+        <div class="pane h-full px-5 py-2.5 flex items-stretch gap-4">
+          <div class="flex flex-col justify-center gap-1.5 pr-4"
+            style="min-width:142px; border-right:1px solid var(--hair);">
+            <span class="layer-num">L4</span>
+            <span class="layer-label">Touchpoints</span>
+            <span class="tagline">Where people live.</span>
+          </div>
+          <div class="flex gap-1.5 flex-wrap items-center">
+            <div class="tool-tile primary"><span class="dot dot-own"></span> Slack · primary</div>
+            <div class="tool-tile"><span class="dot dot-add"></span> Moveworks</div>
+            <div class="tool-tile"><span class="dot dot-own"></span> Journeys</div>
+            <div class="tool-tile"><span class="dot dot-nice"></span> Enboarder</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAYER 5 ANALYTICS -->
+      <div class="absolute" style="left:632px; top:360px; width:618px; height:72px;">
+        <div class="pane h-full px-5 py-2.5 flex items-stretch gap-4">
+          <div class="flex flex-col justify-center gap-1.5 pr-4"
+            style="min-width:142px; border-right:1px solid var(--hair);">
+            <span class="layer-num">L5</span>
+            <span class="layer-label">Intelligence</span>
+            <span class="tagline">Signal, not noise.</span>
+          </div>
+          <div class="flex gap-1.5 flex-wrap items-center">
+            <div class="tool-tile"><span class="dot dot-own"></span> Tableau+Prism</div>
+            <div class="tool-tile"><span class="dot dot-add"></span> Pulse</div>
+            <div class="tool-tile"><span class="dot dot-add"></span> Databricks</div>
+            <div class="tool-tile"><span class="dot dot-add"></span> Culture Amp</div>
+            <div class="tool-tile"><span class="dot dot-nice"></span> Visier</div>
+            <div class="tool-tile"><span class="dot dot-nice"></span> Eightfold</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAYER 6 ADJACENT SYSTEMS -->
+      <div class="absolute flex items-center gap-3" style="left:0; top:446px; width:1250px; height:18px;">
+        <div class="flex items-center gap-2" style="min-width:170px;">
+          <span class="layer-num">L6</span>
+          <span class="layer-label opacity-70">Adjacent</span>
+        </div>
+        <div
+          class="flex flex-nowrap gap-x-3 items-center text-[9.5px] text-[color:var(--dimmer)] mono flex-1 overflow-hidden whitespace-nowrap">
+          <span><span class="dot dot-own mr-1"></span>Okta</span>
+          <span><span class="dot dot-nice mr-1"></span>ServiceNow</span>
+          <span><span class="dot dot-nice mr-1"></span>Lattice</span>
+          <span><span class="dot dot-own mr-1"></span>Alight</span>
+          <span><span class="dot dot-own mr-1"></span>DocuSign</span>
+          <span><span class="dot dot-nice mr-1"></span>Pave</span>
+          <span><span class="dot dot-nice mr-1"></span>Radford</span>
+          <span><span class="dot dot-add mr-1"></span>Textio</span>
+          <span><span class="dot dot-add mr-1"></span>Paradox</span>
+          <span><span class="dot dot-add mr-1"></span>Metaview</span>
+          <span><span class="dot dot-nice mr-1"></span>Goodtime</span>
+          <span><span class="dot dot-add mr-1"></span>WalkMe</span>
+          <span><span class="dot dot-add mr-1"></span>Pendo</span>
+          <span><span class="dot dot-nice mr-1"></span>Credly</span>
+          <span><span class="dot dot-own mr-1"></span>Loom</span>
+          <span><span class="dot dot-own mr-1"></span>LI Learning</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========== SIDE PANEL : FLOW KEY =========== -->
+    <div class="absolute" style="left:1340px; top:360px; width:500px; height:210px;">
+      <div class="glass h-full p-6 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="smallcaps">Core Flow</span>
+          <span class="tm">read left → right</span>
+        </div>
+        <div class="flex flex-col gap-2.5 mono text-[12px] mt-1">
+          <div class="flex items-center gap-2">
+            <span
+              class="w-5 h-5 rounded-full border border-[color:var(--hair-strong)] flex items-center justify-center text-[9px] text-[color:var(--dim)] flex-shrink-0">01</span>
+            <span>Candidate</span>
+            <span class="text-[color:var(--dimmer)]">→</span>
+            <span class="text-white">Greenhouse</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span
+              class="w-5 h-5 rounded-full border border-[color:var(--hair-strong)] flex items-center justify-center text-[9px] text-[color:var(--dim)] flex-shrink-0">02</span>
+            <span class="text-white">Workato</span>
+            <span class="text-[color:var(--dimmer)]">→</span>
+            <span class="text-white">Workday</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span
+              class="w-5 h-5 rounded-full border border-[color:var(--hair-strong)] flex items-center justify-center text-[9px] text-[color:var(--dim)] flex-shrink-0">03</span>
+            <span>Slack · Tableau · Lattice</span>
+          </div>
+        </div>
+        <div
+          class="mt-auto pt-3 border-t border-[color:var(--hair)] flex items-start gap-2 text-[11px] text-[color:var(--dim)]">
+          <span class="mt-0.5" style="color:#7C5CFF;">◆</span>
+          <span>AI brain loop: <span class="text-white">Claude/GPT</span> ↔ <span class="text-white">Moveworks</span> ↔
+            <span class="text-white">Slack</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- (thesis moved to hero-right area) -->
+
+    <!-- =========== PILLARS ROW =========== -->
+    <div class="absolute left-14 right-14" style="top:830px;">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-3">
+          <span class="smallcaps">Five Operating Pillars</span>
+          <span class="h-px w-20 bg-[color:var(--hair-strong)]"></span>
+        </div>
+        <span class="tm">Vision · tools · metric</span>
+      </div>
+
+      <div class="grid grid-cols-5 gap-4" style="height:168px;">
+
+        <!-- Pillar 1 -->
+        <div class="pillar p-3.5 flex flex-col gap-1.5">
+          <div class="pillar-accent"></div>
+          <div class="flex items-center justify-between">
+            <span class="mono text-[10px] text-[color:var(--dimmer)]">01 / Recruiting</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E60023" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+            </svg>
+          </div>
+          <div class="text-[15px] font-[500] leading-[1.15]">AI-Powered<br />Recruiting Engine</div>
+          <div class="text-[11px] text-[color:var(--dim)] leading-snug">From sourcing to offer, intelligent at every
+            step.</div>
+          <div class="flex flex-wrap gap-1 mt-1">
+            <span class="chip text-[10px] py-[2px] px-2">Claude</span>
+            <span class="chip text-[10px] py-[2px] px-2">Workato</span>
+            <span class="chip text-[10px] py-[2px] px-2">Paradox</span>
+            <span class="chip text-[10px] py-[2px] px-2">Metaview</span>
+            <span class="chip text-[10px] py-[2px] px-2">Textio</span>
+          </div>
+          <div class="mt-auto pt-2 border-t border-[color:var(--hair)] flex items-baseline gap-2">
+            <span class="metric-num" style="color:#FF5A6E;">25<span class="text-[16px] font-light">%</span></span>
+            <span class="metric-unit">faster hire</span>
+          </div>
+        </div>
+
+        <!-- Pillar 2 -->
+        <div class="pillar p-3.5 flex flex-col gap-1.5">
+          <div class="pillar-accent"></div>
+          <div class="flex items-center justify-between">
+            <span class="mono text-[10px] text-[color:var(--dimmer)]">02 / Experience</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7C5CFF" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 13c0 5-3.5 7.5-8 7.5S4 18 4 13V6l8-3 8 3Z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+          <div class="text-[15px] font-[500] leading-[1.15]">Employee<br />Experience Platform</div>
+          <div class="text-[11px] text-[color:var(--dim)] leading-snug">HR answers where you already work — in Slack.
+          </div>
+          <div class="flex flex-wrap gap-1 mt-1">
+            <span class="chip text-[10px] py-[2px] px-2">Slack</span>
+            <span class="chip text-[10px] py-[2px] px-2">Moveworks</span>
+            <span class="chip text-[10px] py-[2px] px-2">Journeys</span>
+            <span class="chip text-[10px] py-[2px] px-2">Eightfold</span>
+            <span class="chip text-[10px] py-[2px] px-2">Enboarder</span>
+          </div>
+          <div class="mt-auto pt-2 border-t border-[color:var(--hair)] flex items-baseline gap-2">
+            <span class="metric-num" style="color:#B8A6FF;">50<span class="text-[16px] font-light">%</span></span>
+            <span class="metric-unit">fewer tickets</span>
+          </div>
+        </div>
+
+        <!-- Pillar 3 -->
+        <div class="pillar p-3.5 flex flex-col gap-1.5">
+          <div class="pillar-accent"></div>
+          <div class="flex items-center justify-between">
+            <span class="mono text-[10px] text-[color:var(--dimmer)]">03 / Analytics</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4FD8FF" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18" />
+              <path d="m7 15 4-4 4 4 5-6" />
+            </svg>
+          </div>
+          <div class="text-[15px] font-[500] leading-[1.15]">AI-Powered<br />People Analytics</div>
+          <div class="text-[11px] text-[color:var(--dim)] leading-snug">Ask in English. Get an answer with a chart.
+          </div>
+          <div class="flex flex-wrap gap-1 mt-1">
+            <span class="chip text-[10px] py-[2px] px-2">Tableau</span>
+            <span class="chip text-[10px] py-[2px] px-2">Pulse</span>
+            <span class="chip text-[10px] py-[2px] px-2">Databricks</span>
+            <span class="chip text-[10px] py-[2px] px-2">Visier</span>
+          </div>
+          <div class="mt-auto pt-2 border-t border-[color:var(--hair)] flex items-baseline gap-2">
+            <span class="metric-num" style="color:#7FE5FF;">80<span class="text-[16px] font-light">%</span></span>
+            <span class="metric-unit">self-serve Qs</span>
+          </div>
+        </div>
+
+        <!-- Pillar 4 -->
+        <div class="pillar p-3.5 flex flex-col gap-1.5">
+          <div class="pillar-accent"></div>
+          <div class="flex items-center justify-between">
+            <span class="mono text-[10px] text-[color:var(--dimmer)]">04 / Agentic</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A8E05F" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+            </svg>
+          </div>
+          <div class="text-[15px] font-[500] leading-[1.15]">Agentic<br />HR Workflows</div>
+          <div class="text-[11px] text-[color:var(--dim)] leading-snug">Flows that plan, act, and ask for approval.
+          </div>
+          <div class="flex flex-wrap gap-1 mt-1">
+            <span class="chip text-[10px] py-[2px] px-2">Agent Studio</span>
+            <span class="chip text-[10px] py-[2px] px-2">Claude</span>
+            <span class="chip text-[10px] py-[2px] px-2">Wday Extend</span>
+            <span class="chip text-[10px] py-[2px] px-2">Okta</span>
+          </div>
+          <div class="mt-auto pt-2 border-t border-[color:var(--hair)] flex items-baseline gap-2">
+            <span class="metric-num" style="color:#C6EC94;">70<span class="text-[16px] font-light">%+</span></span>
+            <span class="metric-unit">agentic flows</span>
+          </div>
+        </div>
+
+        <!-- Pillar 5 -->
+        <div class="pillar p-3.5 flex flex-col gap-1.5">
+          <div class="pillar-accent"></div>
+          <div class="flex items-center justify-between">
+            <span class="mono text-[10px] text-[color:var(--dimmer)]">05 / Change</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F5C14B" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-3-6.7" />
+              <path d="M21 4v5h-5" />
+            </svg>
+          </div>
+          <div class="text-[15px] font-[500] leading-[1.15]">Change<br />Management OS</div>
+          <div class="text-[11px] text-[color:var(--dim)] leading-snug">Launches that land — with adoption you can
+            measure.</div>
+          <div class="flex flex-wrap gap-1 mt-1">
+            <span class="chip text-[10px] py-[2px] px-2">WalkMe</span>
+            <span class="chip text-[10px] py-[2px] px-2">Pendo</span>
+            <span class="chip text-[10px] py-[2px] px-2">Credly</span>
+            <span class="chip text-[10px] py-[2px] px-2">Loom</span>
+            <span class="chip text-[10px] py-[2px] px-2">Tableau</span>
+          </div>
+          <div class="mt-auto pt-2 border-t border-[color:var(--hair)] flex items-baseline gap-2">
+            <span class="metric-num" style="color:#FCD97C;">85<span class="text-[16px] font-light">%</span></span>
+            <span class="metric-unit">60-day adoption</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =========== ROADMAP STRIP =========== -->
+    <div class="absolute left-14 right-14" style="top:1028px;">
+      <div class="glass px-6 flex items-center gap-8 h-[44px]">
+        <div class="flex items-center gap-2.5" style="min-width:150px;">
+          <span class="layer-label" style="font-size:11px;">12-mo Roadmap</span>
+          <span class="tm" style="line-height:1; opacity:.6;">FY26</span>
+        </div>
+        <div class="flex-1 grid grid-cols-4 gap-0 relative h-full items-center">
+          <div class="absolute left-3 right-3 top-1/2 h-px -translate-y-1/2"
+            style="background:linear-gradient(90deg, rgba(230,0,35,0.7), rgba(124,92,255,0.7), rgba(79,216,255,0.7), rgba(168,224,95,0.7));">
+          </div>
+          <div class="px-3 flex items-center gap-2.5 relative">
+            <span class="mono text-[10px]"
+              style="color:#FF5A6E; background:var(--bg-0); padding:2px 6px; border:1px solid rgba(255,90,110,.4); border-radius:6px;">Q1</span>
+            <span class="text-[12px] font-[500]" style="background:var(--bg-0); padding:0 6px;">Discovery &amp; Quick
+              Wins</span>
+          </div>
+          <div class="px-3 flex items-center gap-2.5 relative">
+            <span class="mono text-[10px]"
+              style="color:#B8A6FF; background:var(--bg-0); padding:2px 6px; border:1px solid rgba(184,166,255,.4); border-radius:6px;">Q2</span>
+            <span class="text-[12px] font-[500]" style="background:var(--bg-0); padding:0 6px;">Recruiting Engine</span>
+          </div>
+          <div class="px-3 flex items-center gap-2.5 relative">
+            <span class="mono text-[10px]"
+              style="color:#7FE5FF; background:var(--bg-0); padding:2px 6px; border:1px solid rgba(127,229,255,.4); border-radius:6px;">Q3</span>
+            <span class="text-[12px] font-[500]" style="background:var(--bg-0); padding:0 6px;">Employee
+              Experience</span>
+          </div>
+          <div class="px-3 flex items-center gap-2.5 relative">
+            <span class="mono text-[10px]"
+              style="color:#C6EC94; background:var(--bg-0); padding:2px 6px; border:1px solid rgba(198,236,148,.4); border-radius:6px;">Q4</span>
+            <span class="text-[12px] font-[500]" style="background:var(--bg-0); padding:0 6px;">Analytics +
+              Agentic</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 tm" style="min-width:auto;">
+          <span style="opacity:.8;">One system · six layers · five pillars · one brain.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay and Details Panel -->
+    <div class="overlay" id="overlay"></div>
+    <div class="details-panel" id="details-panel">
+      <div class="close-btn" id="close-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </div>
+      <div class="details-header" id="details-header">
+        <span class="smallcaps" id="detail-type" style="color:var(--accent);">Component</span>
+        <h2 class="text-2xl font-[300] mt-2 mb-1" id="detail-title">Title</h2>
+        <p class="text-sm font-[300] text-[color:var(--dim)] italic" id="detail-vision">Vision</p>
+      </div>
+      <div class="details-body" id="details-body">
+        <!-- Content populated by JS -->
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Data Extracted from Design Document PDF
+    const sysData = {
+      pillars: {
+        "01": {
+          title: "AI-Powered Recruiting Engine",
+          vision: "Greenhouse stops being a form-based ATS and becomes an AI-augmented hiring system.",
+          capabilities: [
+            { cap: "AI job description generator", platform: "Claude / ChatGPT + Textio", desc: "Drafts + bias-checks JDs inside Greenhouse" },
+            { cap: "Candidate FAQ chatbot", platform: "Paradox Olivia", desc: "24/7 answers on careers site" },
+            { cap: "Automated resume screening", platform: "Workato + OpenAI/Claude API", desc: "LLM extracts skills, scores vs. req, ranks for recruiter" },
+            { cap: "AI scheduling", platform: "Goodtime or Prelude", desc: "Multi-interviewer calendar orchestration" },
+            { cap: "Structured scorecards", platform: "Greenhouse native", desc: "Consistent rubrics across every interview" },
+            { cap: "Feedback synthesis", platform: "Metaview / Claude workflow", desc: "5 scorecards → 1 decision-ready summary" },
+            { cap: "Offer + e-sign", platform: "Greenhouse + DocuSign", desc: "Auto-filled offer, mobile e-sign" },
+            { cap: "Offer → provisioning", platform: "Workato → Workday + Okta + ServiceNow + Slack", desc: "2-day chain collapses to 2 minutes" }
+          ],
+          metrics: "25% faster time-to-hire · 40% less recruiter admin · 90%+ candidate NPS"
+        },
+        "02": {
+          title: "Employee Experience Platform",
+          vision: "Employees never log into HR tools. HR comes to them in Slack.",
+          capabilities: [
+            { cap: "Slack HR assistant", platform: "Moveworks + Claude/GPT + policy RAG", desc: "Deflects 50%+ tier-1 HR tickets" },
+            { cap: "Escalation", platform: "ServiceNow HR Service Delivery", desc: "Auto-creates tickets with full context" },
+            { cap: "Self-service life events", platform: "Workday Journeys + Workato", desc: "Marriage, birth, move → one conversation replaces 6 forms" },
+            { cap: "Manager dashboard", platform: "Workday custom dashboard + Eightfold", desc: "One-click team view with skills inference" },
+            { cap: "Onboarding orchestrator", platform: "Workday Journeys + Enboarder + Slack", desc: "Personalized Day 1–90 plan" },
+            { cap: "Learning", platform: "Workday Learning + LinkedIn Learning", desc: "AI-recommended paths in-flow" }
+          ],
+          metrics: "50% fewer HR tickets · 90%+ Day-30 new-hire sat · 8+ hrs/week back to HRBPs"
+        },
+        "03": {
+          title: "AI-Powered People Analytics",
+          vision: "Leaders ask questions in English and get answers. No tickets, no SQL.",
+          capabilities: [
+            { cap: "Unified warehouse", platform: "Workday Prism + Databricks", desc: "Workday + Greenhouse + Culture Amp in one place" },
+            { cap: "Governed self-serve BI", platform: "Tableau / Power BI", desc: "Pre-built dashboards for headcount, attrition, DEI, hiring" },
+            { cap: "Natural-language analytics", platform: "Tableau Pulse / Power BI Copilot", desc: "Attrition for engineers in EU? → chart in seconds" },
+            { cap: "Survey sentiment", platform: "Culture Amp + Claude/GPT", desc: "Theme extraction on open-ended comments" },
+            { cap: "Data quality monitoring", platform: "Databricks + Python", desc: "Anomaly detection — issues caught in 24 hrs" },
+            { cap: "Workforce planning", platform: "Visier / Databricks model", desc: "Hire 50 eng by Q3? → cost, space, manager capacity impact" }
+          ],
+          metrics: "80% self-serve leadership answers · 90% less reporting prep · <24 hr data-quality catch"
+        },
+        "04": {
+          title: "Agentic HR Workflows",
+          vision: "Multi-step HR processes run as supervised AI agents with human checkpoints.",
+          capabilities: [
+            { cap: "Offboarding agent", platform: "Workato Agent Studio + Claude + Okta...", desc: "Termination → revoke access, schedule exit survey..." },
+            { cap: "Performance review assistant", platform: "Lattice / Workday Extend + Claude", desc: "Aggregates feedback + goals → drafts review → manager finalizes" },
+            { cap: "Benefits enrollment agent", platform: "Alight / custom GPT", desc: "Conversational open enrollment with plan recommendations" },
+            { cap: "Compliance monitoring agent", platform: "Workday Extend + Claude", desc: "I-9, visa, required training continuously monitored" },
+            { cap: "Human checkpoints", platform: "Slack + Workato Workbot", desc: "One-click approvals before irreversible actions" },
+            { cap: "Audit trail", platform: "Workato logs + Tableau dashboard", desc: "Every decision timestamped and replayable" }
+          ],
+          metrics: "70%+ multi-step flows agentic by EOY · 0 missed compliance deadlines"
+        },
+        "05": {
+          title: "Change Management Operating System",
+          vision: "The organization adopts new tools in weeks, not months.",
+          capabilities: [
+            { cap: "In-app guidance", platform: "WalkMe / Pendo", desc: "Tooltips + walkthroughs inside Workday + Greenhouse" },
+            { cap: "Adoption analytics", platform: "Tableau + Workday + Greenhouse + Slack Analytics", desc: "Real-time usage by team, visible to leaders" },
+            { cap: "Champions network", platform: "Slack channel + quarterly demos", desc: "Power users get early access and evangelize" },
+            { cap: "AI literacy ladder", platform: "Credly + Workday Learning", desc: "Badges: basic user → workflow builder → automation owner" },
+            { cap: "Quarterly innovation demo", platform: "Loom + Culture Amp pulse", desc: "Show, collect feedback, improve" }
+          ],
+          metrics: "85%+ adoption in 60 days · HR-tech NPS >50 · Leadership clarity"
+        }
+      },
+      tools: {
+        "wordkay": { type: "Core System of Record", desc: "Primary source of truth for all employee data, org structure, payroll, and core HR business processes." },
+        "greenhouse": { type: "Core System of Record", desc: "The front door for hiring. Source of truth for candidate pipelines, scorecards, and scheduling." },
+        "claude": { type: "AI Layer (The Brain)", desc: "Enterprise-grade LLM that powers reasoning, summarization of feedback, policy RAG, and multi-step agentic workflows." },
+        "chatgpt": { type: "AI Layer (The Brain)", desc: "Secondary/alternative LLM for logic and generative workflows. Secured for enterprise usage without learning." },
+        "workato": { type: "Automation Glue", desc: "The orchestration layer connecting APIs safely. Replaces point-to-point connections with manageable 'recipes'." },
+        "extend": { type: "Automation Glue", desc: "Custom capabilities and apps built directly inside the Workday ecosystem for native logic extensions." },
+        "slack": { type: "Employee Touchpoint", desc: "The primary canvas where employees actually interact with HR without leaving their flow of work." },
+        "moveworks": { type: "Employee Touchpoint", desc: "Enterprise conversational AI for resolving employee support tickets autonomously in Slack." },
+        "tableau": { type: "Intelligence", desc: "Visual analytics layer and governed self-service dashboards where leaders access unified data." },
+        "culture amp": { type: "Intelligence", desc: "Survey and pulse platform whose data feeds into the central analytics engine for sentiment analysis." },
+        "databricks": { type: "Intelligence", desc: "Data warehouse/lakehouse blending structured HRIS data with unstructured engagement feeds." }
+      },
+      roadmap: {
+        "Q1": { title: "Discovery & Quick Wins", deliverables: "HR tech stack audit; stakeholder map; 1 AI quick win (Slack HR bot via Moveworks+Claude)", exit: "Quick win live; governance approved." },
+        "Q2": { title: "Recruiting Engine", deliverables: "Greenhouse AI screening; Workday↔Greenhouse Workato sync; offer provisioning automation", exit: ">=25% reduction in time-to-hire on pilot roles." },
+        "Q3": { title: "Employee Experience", deliverables: "Onboarding orchestrator; self-service life events; manager dashboard; Moveworks HR ticket deflection", exit: ">=50% tier-1 deflection rate." },
+        "Q4": { title: "Analytics + Agentic", deliverables: "Governed Tableau ecosystem; Tableau Pulse; offboarding agent; perf review assistant", exit: ">=80% leader self-serve; offboarding agent in production." }
+      }
+    };
+
+    // UI Setup & Interactions
+    function initInteractions() {
+      // 1. Add interactive classes to elements
+      const pillars = document.querySelectorAll('.pillar');
+      pillars.forEach((p, index) => {
+        p.classList.add('interactive');
+        p.dataset.id = '0' + (index + 1);
+      });
+
+      const tools = document.querySelectorAll('.tool-tile, .chip');
+      tools.forEach(t => { t.classList.add('interactive'); });
+
+      const roadmapQuarters = document.querySelectorAll('.grid-cols-4 > div');
+      roadmapQuarters.forEach((q, index) => {
+        q.classList.add('interactive');
+        q.dataset.q = 'Q' + (index + 1);
+      });
+
+      // Handle clicks across different components
+      const panel = document.getElementById('details-panel');
+      const overlay = document.getElementById('overlay');
+      const closeBtn = document.getElementById('close-btn');
+
+      function openPanel(type, title, vision, htmlBody) {
+        document.getElementById('detail-type').innerText = type.toUpperCase();
+        document.getElementById('detail-title').innerText = title;
+        document.getElementById('detail-vision').innerText = vision;
+        document.getElementById('details-body').innerHTML = htmlBody;
+        panel.classList.add('open');
+        overlay.classList.add('active');
+      }
+
+      function closePanel() {
+        panel.classList.remove('open');
+        overlay.classList.remove('active');
+      }
+
+      closeBtn.addEventListener('click', closePanel);
+      overlay.addEventListener('click', closePanel);
+
+      // Pillar clicks -> capability tables
+      pillars.forEach(p => {
+        p.addEventListener('click', () => {
+          const id = p.dataset.id;
+          const data = sysData.pillars[id];
+          if (!data) return;
+
+          let html = '<table class="cap-table"><thead><tr><th>Capability</th><th>Platform</th><th>What It Does</th></tr></thead><tbody>';
+          data.capabilities.forEach(cap => {
+            html += `<tr><td><span class="text-white font-[500]">${cap.cap}</span></td>
+                       <td><span style="color:var(--dim);">${cap.platform}</span></td>
+                       <td>${cap.desc}</td></tr>`;
+          });
+          html += '</tbody></table>';
+          html += `<div class="mt-6 p-4 rounded-xl" style="background:rgba(255,255,255,0.03); border:1px solid var(--hair);">
+                   <div class="smallcaps mb-2" style="color:#FFB3BE;">Success Metrics</div>
+                   <div class="text-[14px] leading-relaxed text-white font-[500]">${data.metrics}</div>
+                 </div>`;
+
+          openPanel(`Pillar ${id}`, data.title, data.vision, html);
+        });
+      });
+
+      // Tool clicks -> tooltip data
+      tools.forEach(t => {
+        t.addEventListener('click', (e) => {
+          e.stopPropagation();
+          let rawText = t.textContent.trim();
+          let name = rawText.replace(/[^a-zA-Z0-9\\s\\+]/g, '').trim().toLowerCase();
+
+          // fuzzy match
+          const foundKey = Object.keys(sysData.tools).find(k => name.includes(k) || k.includes(name.split(' ')[0]));
+          const data = foundKey ? sysData.tools[foundKey] : { type: "Platform / Element", desc: "A key component of the People Tech ecosystem, providing specialized functionality for this HR layer." };
+
+          // Find clean title
+          const title = rawText.replace(/·/g, '').replace('01 /', '').replace('02 /', '').replace('03 /', '').replace('04 /', '').replace('05 /', '').replace('Own', '').replace('Add', '').replace('Nice-to-have', '').trim();
+
+          let html = `<p class="text-[15.5px] font-[300] leading-relaxed mb-4">${data.desc}</p>
+                    <div class="flex items-center gap-3 chip mt-4 bg-white/5"><span class="dot dot-own border border-white/20"></span> Activated Architecture Node</div>`;
+          openPanel(data.type, title, "Platform Detail", html);
+        });
+      });
+
+      // Roadmap clicks -> exits
+      roadmapQuarters.forEach(q => {
+        q.addEventListener('click', () => {
+          const qid = q.dataset.q;
+          const data = sysData.roadmap[qid];
+          if (!data) return;
+
+          let html = `<div class="mb-4">
+                      <div class="smallcaps mb-2 mt-2">Key Deliverables</div>
+                      <p class="text-[14.5px] leading-relaxed text-white font-[300]">${data.deliverables.replace(/;/g, '<br/>• ')}</p>
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-[color:var(--hair)]">
+                      <div class="smallcaps mb-2" style="color:var(--cyan);">Exit Criteria</div>
+                      <p class="text-[14.5px] leading-relaxed font-[500] text-white">${data.exit}</p>
+                    </div>`;
+          openPanel("12-Month Rollout", `${qid} — ${data.title}`, "FY26 Roadmap Milestone", html);
+        });
+      });
+    }
+
+    // initialize
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initInteractions);
+    } else {
+      initInteractions();
+    }
+  </script>
+</body>
+
+</html>
